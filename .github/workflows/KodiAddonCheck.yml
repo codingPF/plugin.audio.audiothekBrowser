@@ -9,7 +9,7 @@ jobs:
       uses: actions/checkout@latest
     - name: Kodi addon checker validation
       id: kodi-addon-checker
-      uses: xbmc/action-kodi-addon-checker@latest
+      uses: xbmc/action-kodi-addon-checker@v1.1
       with:
         kodi-version: krypton
         is-pr: false
