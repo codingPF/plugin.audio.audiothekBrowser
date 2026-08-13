@@ -1,0 +1,20 @@
+name: Kodi Addon-Check
+on: [push, pull_request]
+jobs:
+  kodi-addon-checker:
+    runs-on: ubuntu-latest
+    name: Kodi addon checker
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install kodi-addon-checker
+      run: pip install kodi-addon-checker
+
+    - name: Run kodi-addon-checker
+      run: kodi-addon-checker --branch krypton --allow-folder-id-mismatch
