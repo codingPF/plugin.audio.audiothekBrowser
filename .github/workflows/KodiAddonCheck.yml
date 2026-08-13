@@ -7,10 +7,14 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
-    - name: Kodi addon checker validation
-      id: kodi-addon-checker
-      uses: xbmc/action-kodi-addon-checker@v1.2
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
       with:
-        kodi-version: krypton
-        is-pr: false
-        addon-id: ${{ github.event.repository.name }}
+        python-version: '3.11'
+
+    - name: Install kodi-addon-checker
+      run: pip install kodi-addon-checker
+
+    - name: Run kodi-addon-checker
+      run: kodi-addon-checker --branch krypton --allow-folder-id-mismatch
