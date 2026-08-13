@@ -6,10 +6,10 @@ jobs:
     name: Kodi addon checker
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@latest
     - name: Kodi addon checker validation
       id: kodi-addon-checker
-      uses: xbmc/action-kodi-addon-checker@v1.2
+      uses: xbmc/action-kodi-addon-checker@latest
       with:
         kodi-version: krypton
         is-pr: false
