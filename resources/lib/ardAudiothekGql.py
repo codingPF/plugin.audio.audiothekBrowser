@@ -307,6 +307,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
             # self.logger.debug('EPOSIODE {} # {} # {} # {} # {}', pBroadcast, episodeId, episodeTitle, episodeDuration, episodeAired, episodeDescription, episodeUrl, episodeImage)
         #
         self.db.setLastLoadEpisode(pBroadcast)
+        self.kodiPG.close()
         self.logger.info('loadEpisode ( {} / {} ) in {} sec(s)', insertEpisodeCount, recordEpisodeCount, (time.time() - self.starttime))
 
     def _loadJson(self, pUrl):
@@ -388,6 +389,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
                  self._parseTimestamp(pyUtils.extractJsonValue(episode, 'publishDate')),
                  pyUtils.extractJsonValue(episode, 'synopsis')]
             )
+        self.kodiPG.close()
         #
         return rs
 
