@@ -39,6 +39,11 @@ class Main(Kodi):
         if mode == 'clearCache':
             self.clearCache()
             return
+        if mode == 'refresh':
+            # menu action (no folder): delete the index, the refreshed menu loads it again
+            self.clearCache()
+            self.executebuiltin('Container.Refresh')
+            return
         if mode != self.DOWNLOAD_MODE:
             # the index is refreshed if it is older than the update interval (not needed for a download)
             self.refresh.run()
@@ -80,17 +85,14 @@ class Main(Kodi):
                 self.executebuiltin(cmd)
             #
         elif mode == 'searchQuery':
-            mmUI = KodiUI.KodiUI(self, 'audio', [KodiUI.KodiUI.SORT_TITLE])
+            # the sort methods of the episodes: with title only Kodi 20 showed no duration
+            mmUI = KodiUI.KodiUI(self, 'audio')
             query = self.getParameters('queryString')
             if query:
                 self.genSeachItems(mmUI, self.refresh.query(query))
             #
         elif mode == self.DOWNLOAD_MODE:
             self.runDownload()
-            #
-        elif mode == 'refresh':
-            self.db.reset()
-            self.executebuiltin('Container.Refresh')
             #
         else:
             mmUI = KodiUI.KodiUI(self, '', [KodiUI.KodiUI.SORT_TITLE])
@@ -150,6 +152,9 @@ class Main(Kodi):
     #############
 
     # main menu: (text id, mode, icon in resources/icons)
+    # menu entries that run an action instead of opening a folder
+    ACTION_MODES = ('refresh',)
+
     MAIN_MENU = (
         (30001, 'organization', 'icon-org.png'),
         (30002, 'channel', 'icon-channel.png'),
@@ -168,8 +173,12 @@ class Main(Kodi):
             pUI(KodiUI): the list to fill and render
         """
         for textId, mode, icon in self.MAIN_MENU:
-            pUI.addDirectoryItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
-                                 pIcon=self.getIconPath(icon))
+            if mode in self.ACTION_MODES:
+                pUI.addListItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
+                                pIcon=self.getIconPath(icon), pPlayable=False)
+            else:
+                pUI.addDirectoryItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
+                                     pIcon=self.getIconPath(icon))
         #
         pUI.render()
 
