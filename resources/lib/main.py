@@ -5,12 +5,10 @@ The main addon module
 SPDX-License-Identifier: MIT
 
 """
-import xbmcplugin
 import os
 from ckfw import utils as pyUtils
 from ckfw import kodiUi as KodiUI
 from ckfw.kodi import Kodi
-from ckfw import kodiProgressDialog as PG
 from .db import DB
 from .ardAudiothekGql import ArdAudiothekGql
 #
@@ -25,8 +23,6 @@ class Main(Kodi):
         super(Main, self).__init__()
         self.logger = self.createLogger('Main')
         self.db = DB(self, pyUtils.createPath((self.getAddonDataPath(), 'audiothekDB.db')))
-        # print(datetime.datetime.strptime("21/11/06 16:30", "%d/%m/%y %H:%M"))
-        # print(str(pyUtils.epoch_from_timestamp('2020-11-07T16:12:13.987+0100', '%Y-%m-%dT%H:%M:%S.%f%z')))
         self.refresh = ArdAudiothekGql(self, self.db)
         self.refresh.run()
         #
@@ -38,15 +34,15 @@ class Main(Kodi):
         parameterId = self.getParameters('id')
         self.logger.info('Run Plugin with Parameters {}', self.getParameters())
         if mode == 'organization':
-            mmUI = KodiUI.KodiUI(self, 'movies', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genList(mmUI, self.db.getOrganizations(), 'channel')
             #
         elif mode == 'channel':
-            mmUI = KodiUI.KodiUI(self, 'movies', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genList(mmUI, self.db.getChannel(parameterId),'broadcast')
             #
         elif mode == 'broadcast':
-            mmUI = KodiUI.KodiUI(self, 'movies', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genList(mmUI, self.db.getBroadcast(parameterId),'episode')
             #
         elif mode == 'episode':
@@ -55,15 +51,15 @@ class Main(Kodi):
             self.genItems(mmUI, self.db.getEpisodes(parameterId))
             #            
         elif mode == 'tags':
-            mmUI = KodiUI.KodiUI(self, 'movies', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genList(mmUI, self.db.getTags(parameterId), 'tag')
             #
         elif mode == 'tag':
-            mmUI = KodiUI.KodiUI(self, 'movies', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genList(mmUI, self.db.getTag(parameterId), 'episode')
             #
         elif mode == 'livestream':
-            mmUI = KodiUI.KodiUI(self, 'movies', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genLivestream(mmUI, self.db.getLivestream())
             #
         elif mode == 'search':
@@ -71,17 +67,17 @@ class Main(Kodi):
             if pQuery and pQuery[1]:
                 cmd = 'Container.refresh({})'.format(self.generateUrl({'mode': "searchQuery",'queryString': pQuery[0]}))
                 self.logger.debug('cmd {}',cmd)
-                xbmcplugin.endOfDirectory(self._addon_handle, cacheToDisc=False)
+                self.endOfDirectory()
                 self.executebuiltin(cmd)
             #
         elif mode == 'searchQuery':
-            mmUI = KodiUI.KodiUI(self, 'audio', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, 'audio', [KodiUI.KodiUI.SORT_TITLE])
             query = self.getParameters('queryString')
             if query:
                 self.genSeachItems(mmUI, self.refresh.query(query))
             #
         elif mode == 'download':
-            kodiPG = PG.KodiProgressDialog()
+            kodiPG = self.getProgressDialog()
             kodiPG.create(30102)
             #
             url = self.getParameters('targetUrl')
@@ -96,7 +92,7 @@ class Main(Kodi):
             self.executebuiltin('Container.Refresh')
             #
         else:
-            mmUI = KodiUI.KodiUI(self, '', [xbmcplugin.SORT_METHOD_TITLE])
+            mmUI = KodiUI.KodiUI(self, '', [KodiUI.KodiUI.SORT_TITLE])
             self.getMainMenuData(mmUI)
         #
         self.db.exit()
@@ -220,7 +216,7 @@ class Main(Kodi):
             if element[2]:
                 icon = element[2].replace('{ratio}', self.getIconRatio()).replace('{width}', self.getIconSize())
             #
-            targetUrl = pyUtils.build_url({
+            targetUrl = self.generateUrl({
                 'mode': pTargetMode,
                 'id' : element[0]
                 })
@@ -320,7 +316,7 @@ class Main(Kodi):
                     pContextMenu=cm
                 )
             else:
-                targetUrl = pyUtils.build_url({
+                targetUrl = self.generateUrl({
                     'mode': 'episode',
                     'id' : element[0]
                 })

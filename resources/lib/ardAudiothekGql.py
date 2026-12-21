@@ -201,7 +201,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         self.db.deleteLivestream();
         #
         #self.logger.debug('dataString {}',dataString)
-        data = json.loads(dataString)
+        data = pyUtils.json_loads(dataString)
         #
         data = self.makeArray(pyUtils.extractJsonValue(data, 'data', 'organizations', 'nodes'))
         for organization in data:
@@ -311,7 +311,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
             raise        
         self.kodiPG.create(30006)
         #
-        data = json.loads(dataString)
+        data = pyUtils.json_loads(dataString)
         #
         episodeArray = self.makeArray(pyUtils.extractJsonValue(data, 'data', 'programSet', 'items', 'nodes'))
         #
@@ -341,12 +341,11 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         """
         if not pTimestamp:
             return None
-        try:
-            # fractions of a second are not needed (and not in every value)
-            return pyUtils.epoch_from_timestamp(self.FRACTION.sub('', pTimestamp, 1), self.TIMESTAMP)
-        except ValueError:
+        # fractions of a second are not needed (and not in every value)
+        epoch = pyUtils.epoch_or_none(self.FRACTION.sub('', pTimestamp, 1), self.TIMESTAMP)
+        if epoch is None:
             self.logger.warning('invalid publishDate {}', pTimestamp)
-            return None
+        return epoch
 
     def _templateImages(self, pImageUrl):
         """ Image url with the placeholder {ratio} instead of the fixed 16x9, None without """
@@ -389,7 +388,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
             self.kodiPG.close()
             raise        
         #
-        data = json.loads(dataString)
+        data = pyUtils.json_loads(dataString)
         self.logger.debug('received {}',dataString)
         #
         broadcasts = self.makeArray(pyUtils.extractJsonValue(data, 'data', 'search', 'programSets','nodes'))
