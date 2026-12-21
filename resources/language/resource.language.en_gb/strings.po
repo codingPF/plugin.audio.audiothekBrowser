@@ -27,7 +27,7 @@ msgstr "Channel"
 
 msgctxt "#30003"
 msgid "Broadcast"
-msgstr "Category"
+msgstr "Broadcast"
 
 msgctxt "#30005"
 msgid "Livestream"

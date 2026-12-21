@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-The local SQlite database module
+ARD Audiothek GraphQL api: index, episodes and search into the local database
+
 SPDX-License-Identifier: MIT
 """
 
@@ -14,10 +15,17 @@ from ckfw import webResource as WebResource
 
 class ArdAudiothekGql(object):
     """
-    RefreshArdAudiothek
+    Loads the ARD Audiothek GraphQL api into the local database: the index (organizations,
+    channels, broadcasts, livestreams), the episodes of a broadcast and search results
     """
 
     def __init__(self, pAddon, pDb):
+        """
+        Args:
+            pAddon(Main): the addon (logger, settings, progress dialog)
+
+            pDb(DB): the local database
+        """
         self.addon = pAddon
         self.logger = self.addon.createLogger('RefreshArdAudiothekGQL')
         self.db = pDb
@@ -144,6 +152,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
 }
         """
     def run(self):
+        """ Creates the database on the first call and refreshes the index """
         #
         if not(self.db.isInitialized()):
             self.addon.setLastUpdateIndex('0')
@@ -153,6 +162,12 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         #
 
     def loadcategory(self):
+        """
+        Reloads the index (categories and livestreams) if it is older than the update interval
+
+        Raises:
+            Exception: network errors, abort
+        """
         #
         recordCategoryCount = 0
         insertCategoryCount = 0
@@ -253,6 +268,15 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         self.logger.info('refreshed categories ( {} / {} ) in {} sec(s)', insertCategoryCount, recordCategoryCount, (time.time() - self.starttime))
 
     def loadEpisode(self, pBroadcast):
+        """
+        Loads the episodes of a broadcast if they are older than the update interval; new episodes are added
+
+        Args:
+            pBroadcast(str): id of the broadcast (programSet)
+
+        Raises:
+            Exception: network errors, abort
+        """
         #
         insertEpisodeCount = 0
         recordEpisodeCount = 0
@@ -304,6 +328,10 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         self.logger.info('loadEpisode ( {} / {} ) in {} sec(s)', insertEpisodeCount, recordEpisodeCount, (time.time() - self.starttime))
 
     def _parseTimestamp(self, pTimestamp):
+        """
+        Epoch seconds of a publishDate (e.g. 2020-11-07T16:12:13.987+0100), None without.
+        Adds the hours of the offset instead of subtracting them
+        """
         if not pTimestamp:
             return None
         y = pTimestamp[0:4]
@@ -322,11 +350,29 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         return int((dt - datetime.datetime(year=1970, month=1, day=1)).total_seconds())
 
     def _templateImages(self, pImageUrl):
+        """ Image url with the placeholder {ratio} instead of the fixed 16x9, None without """
         if not pImageUrl:
             return None
         return pImageUrl.replace('/16x9/{width}','/{ratio}/{width}')
     
     def query(self, pSearchTerms, pOffset=0, pLimit=999):
+        """
+        Searches the api
+
+        Args:
+            pSearchTerms(str): the search text
+
+            pOffset(int): first result
+
+            pLimit(int): number of results
+
+        Returns:
+            list: broadcasts [id, title, image url] and episodes
+            [id, title, image url, url, duration, aired, description]
+
+        Raises:
+            Exception: network errors, abort
+        """
         #
         rs = []
         #
@@ -368,6 +414,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
 
     # sometimes arrays are elements insteada of arrays
     def makeArray(self, element):
+        """ The api returns a single element instead of a list of one: always a list, [] without """
         elementArray = []
         if not element:
             return elementArray

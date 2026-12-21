@@ -16,8 +16,13 @@ from .db import DB
 from .ardAudiothekGql import ArdAudiothekGql
 #
 class Main(Kodi):
+    """
+    The plugin: main menu, lists from the local index (organizations, channels, broadcasts, tags),
+    episodes, livestreams, search and download
+    """
 
     def __init__(self):
+        """ Opens the index database and refreshes it if it is older than the update interval """
         super(Main, self).__init__()
         self.logger = self.createLogger('Main')
         # ensure we have settings and a addon data directory
@@ -31,6 +36,7 @@ class Main(Kodi):
         #
 
     def run(self):
+        """ Handles one plugin call (parameter mode; missing or unknown: main menu) and closes the database """
         #
         mode = self.getParameters('mode')
         parameterId = self.getParameters('id')
@@ -104,29 +110,51 @@ class Main(Kodi):
     
         # General
     def getIconSize(self):
+        """ Setting: image width for the {width} placeholder of image urls """
         return self.getSetting('iconSize')
 
     def getIconRatio(self):
+        """ Setting: image ratio for the {ratio} placeholder of image urls """
         return self.getSetting('iconRatio')
 
     def getLastUpdateIndex(self):
+        """ Setting: time of the last index update in epoch seconds, 0 if missing or invalid """
         try:
             return int(self.getSetting('lastUpdateIndex'))
         except Exception:
             return 0
 
     def setLastUpdateIndex(self, pValue):
+        """
+        Stores the time of the last index update
+
+        Args:
+            pValue(str): epoch seconds
+        """
         self.setSetting('lastUpdateIndex', pValue)
 
     def getUpdateInterval(self):
+        """
+        Setting: update interval of index and episodes in minutes
+
+        Raises:
+            ValueError: the setting is no number
+        """
         return int(self.getSetting('updateInterval'))
 
     def getDownloadPath(self):
+        """ Setting: folder for downloads (may be a special:// path) """
         return self.getSetting('downloadPath')
     
     #############
 
     def getMainMenuData(self, pUI):
+        """
+        Shows the main menu
+
+        Args:
+            pUI(KodiUI): the list to fill and render
+        """
         pUI.addListItem(
                 pTitle=self.localizeString(30001), 
                 pUrl=self.generateUrl({'mode': 'organization'}), 
@@ -181,6 +209,16 @@ class Main(Kodi):
     
     # id, name, imgage
     def genList(self, pUI, pData, pTargetMode):
+        """
+        Shows folders
+
+        Args:
+            pUI(KodiUI): the list to fill and render
+
+            pData(list): rows (id, name, image url)
+
+            pTargetMode(str): mode of the plugin call that opens a folder
+        """
         for element in pData:
             icon = None
             if element[2]:
@@ -204,6 +242,14 @@ class Main(Kodi):
 
     #episodeId, episodeTitle, episodeDuration, episodeAired, episodeDescription, episodeUrl, episodeImage, created
     def genItems(self, pUI, pData):
+        """
+        Shows episodes with a context menu entry for the download
+
+        Args:
+            pUI(KodiUI): the list to fill and render
+
+            pData(list): rows (episodeId, title, duration, aired, description, url, image url, created)
+        """
         for element in pData:
             icon = None
             if element[6]:
@@ -226,6 +272,14 @@ class Main(Kodi):
 
     #livestreamId, livestreamName, livestreamImage, livestreamUrl, livestreamDescription
     def genLivestream(self, pUI, pData):
+        """
+        Shows the livestreams
+
+        Args:
+            pUI(KodiUI): the list to fill and render
+
+            pData(list): rows (id, name, image url, url, description)
+        """
         for element in pData:
             icon = None
             if element[2]:
@@ -244,6 +298,14 @@ class Main(Kodi):
 
     # id, title, image, url, duration, publishDate, synopsis
     def genSeachItems(self, pUI, pData):
+        """
+        Shows the search result: broadcasts as folders, episodes with a context menu entry for the download
+
+        Args:
+            pUI(KodiUI): the list to fill and render
+
+            pData(list): rows of ArdAudiothekGql.query
+        """
         for element in pData:
             icon = None
             if element[2]:
