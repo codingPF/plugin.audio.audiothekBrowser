@@ -5,7 +5,6 @@ The main addon module
 SPDX-License-Identifier: MIT
 
 """
-import os
 from ckfw import utils as pyUtils
 from ckfw import kodiUi as KodiUI
 from ckfw.kodi import Kodi
@@ -140,58 +139,35 @@ class Main(Kodi):
     
     #############
 
+    # main menu: (text id, mode, icon in resources/icons)
+    MAIN_MENU = (
+        (30001, 'organization', 'icon-org.png'),
+        (30002, 'channel', 'icon-channel.png'),
+        (30003, 'broadcast', 'icon-broadcast.png'),
+        (30005, 'livestream', 'icon-livestream.png'),
+        (30010, 'tags', 'icon-tags.png'),
+        (30011, 'search', 'icon-search.png'),
+        (30006, 'refresh', 'icon-refresh.png'),
+    )
+
     def getMainMenuData(self, pUI):
         """
-        Shows the main menu
+        Shows the main menu (MAIN_MENU)
 
         Args:
             pUI(KodiUI): the list to fill and render
         """
-        pUI.addListItem(
-                pTitle=self.localizeString(30001), 
-                pUrl=self.generateUrl({'mode': 'organization'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-org.png'), 
-                pPlayable='False', 
-                pFolder=True)
-        pUI.addListItem(
-                pTitle=self.localizeString(30002), 
-                pUrl=self.generateUrl({'mode': 'channel'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-channel.png'), 
-                pPlayable='False', 
-                pFolder=True)
-        pUI.addListItem(
-                pTitle=self.localizeString(30003), 
-                pUrl=self.generateUrl({'mode': 'broadcast'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-broadcast.png'), 
-                pPlayable='False', 
-                pFolder=True)
-        pUI.addListItem(
-                pTitle=self.localizeString(30005), 
-                pUrl=self.generateUrl({'mode': 'livestream'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-livestream.png'), 
-                pPlayable='False', 
-                pFolder=True)
-        pUI.addListItem(
-                pTitle=self.localizeString(30010), 
-                pUrl=self.generateUrl({'mode': 'tags'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-tags.png'), 
-                pPlayable='False', 
-                pFolder=True)
-        pUI.addListItem(
-                pTitle=self.localizeString(30011), 
-                pUrl=self.generateUrl({'mode': 'search'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-search.png'), 
-                pPlayable='False', 
-                pFolder=True)
-        pUI.addListItem(
-                pTitle=self.localizeString(30006), 
-                pUrl=self.generateUrl({'mode': 'refresh'}), 
-                pIcon=os.path.join(self.getAddonPath(), 'resources', 'icons', 'icon-refresh.png'), 
-                pPlayable='False', 
-                pFolder=True)
+        for textId, mode, icon in self.MAIN_MENU:
+            pUI.addDirectoryItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
+                                 pIcon=self.getIconPath(icon))
         #
         pUI.render()
-                
+
+    def _image(self, pUrl):
+        """ Image url with the placeholders {ratio} and {width} of the settings, None without url """
+        if not pUrl:
+            return None
+        return pUrl.replace('{ratio}', self.getIconRatio()).replace('{width}', self.getIconSize())
 
     ############
     #
@@ -212,20 +188,13 @@ class Main(Kodi):
             pTargetMode(str): mode of the plugin call that opens a folder
         """
         for element in pData:
-            icon = None
-            if element[2]:
-                icon = element[2].replace('{ratio}', self.getIconRatio()).replace('{width}', self.getIconSize())
+            icon = self._image(element[2])
             #
             targetUrl = self.generateUrl({
                 'mode': pTargetMode,
                 'id' : element[0]
                 })
-            pUI.addListItem(
-                pTitle=element[1], 
-                pUrl=targetUrl, 
-                pIcon=icon, 
-                pPlayable='False', 
-                pFolder=True)
+            pUI.addDirectoryItem(pTitle=element[1], pUrl=targetUrl, pIcon=icon)
         #
         pUI.render()
         #
@@ -243,9 +212,7 @@ class Main(Kodi):
             pData(list): rows (episodeId, title, duration, aired, description, url, image url, created)
         """
         for element in pData:
-            icon = None
-            if element[6]:
-                icon = element[6].replace('{ratio}', self.getIconRatio()).replace('{width}', self.getIconSize())
+            icon = self._image(element[6])
             #
             cm = [(self.localizeString(30100),'RunPlugin({})'.format(self.generateUrl( { 'mode': 'download', 'filename': pyUtils.file_cleanupname(element[1]), 'targetUrl': element[5]})))]
             #
@@ -273,9 +240,7 @@ class Main(Kodi):
             pData(list): rows (id, name, image url, url, description)
         """
         for element in pData:
-            icon = None
-            if element[2]:
-                icon = element[2].replace('{ratio}', self.getIconRatio()).replace('{width}', self.getIconSize())
+            icon = self._image(element[2])
             #
             pUI.addListItem(
                 pTitle=element[1], 
@@ -299,9 +264,7 @@ class Main(Kodi):
             pData(list): rows of ArdAudiothekGql.query
         """
         for element in pData:
-            icon = None
-            if element[2]:
-                icon = element[2].replace('{ratio}', self.getIconRatio()).replace('{width}', self.getIconSize())
+            icon = self._image(element[2])
             #
             if len(element) > 3:
                 cm = [(self.localizeString(30100),'RunPlugin({})'.format(self.generateUrl( { 'mode': 'download', 'filename': pyUtils.file_cleanupname(element[1]), 'targetUrl': element[3]})))]
@@ -320,13 +283,7 @@ class Main(Kodi):
                     'mode': 'episode',
                     'id' : element[0]
                 })
-                pUI.addListItem(
-                    pTitle=element[1], 
-                    pUrl=targetUrl, 
-                    pIcon=icon,
-                    pPlayable='False', 
-                    pFolder=True
-                )
+                pUI.addDirectoryItem(pTitle=element[1], pUrl=targetUrl, pIcon=icon)
         #
         pUI.render()
         #

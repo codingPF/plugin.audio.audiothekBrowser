@@ -10,7 +10,7 @@ import json
 import re
 import time
 from ckfw import utils as pyUtils
-from ckfw import webResource as WebResource
+from ckfw.webResource import Loader
 
 
 class ArdAudiothekGql(object):
@@ -185,23 +185,11 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         #
         self.kodiPG = self.addon.getProgressDialog()
         self.kodiPG.create(30100)
-        # dataString = pyUtils.url_to_string('https://api.ardaudiothek.de/organizations/')
-        try:
-            url = pyUtils.build_external_url(self.apiUrl, {'query':self.categoryQuery})
-            self.logger.debug('url {}',url)
-            dn = WebResource.WebResource(self.addon, url)
-            dataString = dn.retrieveAsString()
-        except Exception as err:
-            self.logger.error('Failure downloading {}', err)
-            self.kodiPG.close()
-            raise
+        data = self._loadJson(pyUtils.build_external_url(self.apiUrl, {'query':self.categoryQuery}))
         #
         self.kodiPG.create(30006)
         self.db.deleteCategory();
         self.db.deleteLivestream();
-        #
-        #self.logger.debug('dataString {}',dataString)
-        data = pyUtils.json_loads(dataString)
         #
         data = self.makeArray(pyUtils.extractJsonValue(data, 'data', 'organizations', 'nodes'))
         for organization in data:
@@ -299,19 +287,8 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         #
         params = {'id': int(pBroadcast), 'limit': 999, 'offset': 0}
         self.logger.debug('params: {}',json.dumps(params))
-        url = pyUtils.build_external_url(self.apiUrl, {'query':self.episodeQuery, 'variables':json.dumps(params)})
-        self.logger.debug('Download {}', url)
-        # dataString = pyUtils.url_to_string(url)
-        try:
-            dn = WebResource.WebResource(self.addon, url)
-            dataString = dn.retrieveAsString()
-        except Exception as err:
-            self.logger.error('Failure downloading {}', err)
-            self.kodiPG.close()
-            raise        
+        data = self._loadJson(pyUtils.build_external_url(self.apiUrl, {'query':self.episodeQuery, 'variables':json.dumps(params)}))
         self.kodiPG.create(30006)
-        #
-        data = pyUtils.json_loads(dataString)
         #
         episodeArray = self.makeArray(pyUtils.extractJsonValue(data, 'data', 'programSet', 'items', 'nodes'))
         #
@@ -331,6 +308,21 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         #
         self.db.setLastLoadEpisode(pBroadcast)
         self.logger.info('loadEpisode ( {} / {} ) in {} sec(s)', insertEpisodeCount, recordEpisodeCount, (time.time() - self.starttime))
+
+    def _loadJson(self, pUrl):
+        """
+        Downloads an api answer as json (no cache); on an error the progress dialog is closed
+
+        Raises:
+            Exception: network errors, abort, no json (logged)
+        """
+        self.logger.debug('Download {}', pUrl)
+        try:
+            return Loader(self.addon).loadJson(pUrl)
+        except Exception as err:
+            self.logger.error('Failure downloading {}', err)
+            self.kodiPG.close()
+            raise
 
     def _parseTimestamp(self, pTimestamp):
         """
@@ -378,18 +370,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
         self.kodiPG.create(30006)
         params = {'query': pSearchTerms, 'limit': pLimit, 'offset': pOffset}
         self.logger.debug('params: {}',json.dumps(params))
-        url = pyUtils.build_external_url(self.apiUrl, {'query':self.searchQuery, 'variables':json.dumps(params)})
-        self.logger.debug('Download {}', url)
-        try:
-            dn = WebResource.WebResource(self.addon, url)
-            dataString = dn.retrieveAsString()
-        except Exception as err:
-            self.logger.error('Failure downloading {}', err)
-            self.kodiPG.close()
-            raise        
-        #
-        data = pyUtils.json_loads(dataString)
-        self.logger.debug('received {}',dataString)
+        data = self._loadJson(pyUtils.build_external_url(self.apiUrl, {'query':self.searchQuery, 'variables':json.dumps(params)}))
         #
         broadcasts = self.makeArray(pyUtils.extractJsonValue(data, 'data', 'search', 'programSets','nodes'))
         for broadcast in broadcasts:
