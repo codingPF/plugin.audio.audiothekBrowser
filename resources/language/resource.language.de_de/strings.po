@@ -84,3 +84,7 @@ msgstr "Cache löschen"
 msgctxt "#30016"
 msgid "Cache cleared"
 msgstr "Cache gelöscht"
+
+msgctxt "#30017"
+msgid "Cache could not be cleared"
+msgstr "Cache konnte nicht gelöscht werden"

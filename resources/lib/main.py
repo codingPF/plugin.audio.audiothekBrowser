@@ -20,6 +20,7 @@ class Main(Kodi):
     # localized texts (strings.po)
     TEXT_CLEAR_CACHE = 30015
     TEXT_CACHE_CLEARED = 30016
+    TEXT_CACHE_NOT_CLEARED = 30017
 
     def __init__(self):
         """ Opens the index database """
@@ -98,8 +99,14 @@ class Main(Kodi):
         self.db.exit()
 
     def clearCache(self):
-        """ Deletes the local index (button in the settings); the next call loads it again """
-        self.db.reset()
+        """
+        Deletes the local index (button in the settings); the next call loads it again.
+        If the file cannot be deleted (e.g. locked), the index stays valid and an error is shown.
+        """
+        if not self.db.reset():
+            self.logger.error('cache not cleared')
+            self.showNotification(self.TEXT_CACHE_NOT_CLEARED, self.TEXT_CLEAR_CACHE)
+            return
         self.setLastUpdateIndex('0')
         self.showNotification(self.TEXT_CACHE_CLEARED, self.TEXT_CLEAR_CACHE)
 
