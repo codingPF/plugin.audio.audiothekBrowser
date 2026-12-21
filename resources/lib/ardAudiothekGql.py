@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 # pylint: disable=too-many-lines,line-too-long
 import json
-import datetime
+import re
 import time
 from ckfw import utils as pyUtils
 from ckfw import webResource as WebResource
@@ -18,6 +18,10 @@ class ArdAudiothekGql(object):
     Loads the ARD Audiothek GraphQL api into the local database: the index (organizations,
     channels, broadcasts, livestreams), the episodes of a broadcast and search results
     """
+
+    # publishDate of the api: time with offset, fractions of a second removed before
+    TIMESTAMP = '%Y-%m-%dT%H:%M:%S%z'
+    FRACTION = re.compile(r'(?<=:\d\d)\.\d+')
 
     def __init__(self, pAddon, pDb):
         """
@@ -329,25 +333,19 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
 
     def _parseTimestamp(self, pTimestamp):
         """
-        Epoch seconds of a publishDate (e.g. 2020-11-07T16:12:13.987+0100), None without.
-        Adds the hours of the offset instead of subtracting them
+        Epoch seconds (UTC) of a publishDate, e.g. 2026-11-10T20:00:00+01:00 or 2020-11-07T16:12:13.987+0100
+
+        Returns:
+            int: epoch seconds, None if missing or unreadable (logged)
         """
         if not pTimestamp:
             return None
-        y = pTimestamp[0:4]
-        m = pTimestamp[5:7]
-        d = pTimestamp[8:10]
-        hh = pTimestamp[11:13]
-        mm = pTimestamp[14:16]
-        ss = pTimestamp[17:19]
-        ff = pTimestamp[20:23]
-        tz = pTimestamp[24:29]
-        tzhh = tz[0:2]
-        new_time = datetime.datetime(year=int(y), month=int(m), day=int(d),
-            hour=int(hh), minute=int(mm), second=int(ss))
-        ref = datetime.timedelta(hours=int(tzhh))
-        dt = (new_time + ref)
-        return int((dt - datetime.datetime(year=1970, month=1, day=1)).total_seconds())
+        try:
+            # fractions of a second are not needed (and not in every value)
+            return pyUtils.epoch_from_timestamp(self.FRACTION.sub('', pTimestamp, 1), self.TIMESTAMP)
+        except ValueError:
+            self.logger.warning('invalid publishDate {}', pTimestamp)
+            return None
 
     def _templateImages(self, pImageUrl):
         """ Image url with the placeholder {ratio} instead of the fixed 16x9, None without """
