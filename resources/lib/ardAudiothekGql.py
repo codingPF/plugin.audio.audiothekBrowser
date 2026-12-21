@@ -9,7 +9,6 @@ import json
 import datetime
 import time
 from ckfw import utils as pyUtils
-from ckfw import kodiProgressDialog as PG
 from ckfw import webResource as WebResource
 
 

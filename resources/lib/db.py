@@ -6,7 +6,6 @@ SPDX-License-Identifier: MIT
 
 # pylint: disable=too-many-lines,line-too-long
 import time
-from ckfw import utils as pyUtils
 from ckfw.sqliteDB import SqliteDB as SqliteDB
 
 class DB(SqliteDB):
