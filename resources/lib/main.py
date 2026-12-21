@@ -40,10 +40,9 @@ class Main(Kodi):
             self.clearCache()
             return
         if mode == 'refresh':
-            # menu action (no folder): delete the index, the refreshed menu loads it again
+            # delete the index; below it is loaded again and the main menu replaces the current listing
+            # (as an action without folder Kodi 20 tried to play the entry in the music window)
             self.clearCache()
-            self.executebuiltin('Container.Refresh')
-            return
         if mode != self.DOWNLOAD_MODE:
             # the index is refreshed if it is older than the update interval (not needed for a download)
             self.refresh.run()
@@ -96,7 +95,7 @@ class Main(Kodi):
             #
         else:
             mmUI = KodiUI.KodiUI(self, '', [KodiUI.KodiUI.SORT_TITLE])
-            self.getMainMenuData(mmUI)
+            self.getMainMenuData(mmUI, mode == 'refresh')
         #
         self.db.exit()
 
@@ -152,8 +151,6 @@ class Main(Kodi):
     #############
 
     # main menu: (text id, mode, icon in resources/icons)
-    # menu entries that run an action instead of opening a folder
-    ACTION_MODES = ('refresh',)
 
     MAIN_MENU = (
         (30001, 'organization', 'icon-org.png'),
@@ -165,22 +162,19 @@ class Main(Kodi):
         (30006, 'refresh', 'icon-refresh.png'),
     )
 
-    def getMainMenuData(self, pUI):
+    def getMainMenuData(self, pUI, pUpdateListing=False):
         """
         Shows the main menu (MAIN_MENU)
 
         Args:
             pUI(KodiUI): the list to fill and render
+            pUpdateListing(bool, optional): the menu replaces the current listing (after refresh)
         """
         for textId, mode, icon in self.MAIN_MENU:
-            if mode in self.ACTION_MODES:
-                pUI.addListItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
-                                pIcon=self.getIconPath(icon), pPlayable=False)
-            else:
-                pUI.addDirectoryItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
-                                     pIcon=self.getIconPath(icon))
+            pUI.addDirectoryItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
+                                 pIcon=self.getIconPath(icon))
         #
-        pUI.render()
+        pUI.render(pUpdateListing)
 
     def _image(self, pUrl):
         """ Image url with the placeholders {ratio} and {width} of the settings, None without url """
