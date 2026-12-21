@@ -17,13 +17,16 @@ class Main(Kodi):
     episodes, livestreams, search and download
     """
 
+    # localized texts (strings.po)
+    TEXT_CLEAR_CACHE = 30015
+    TEXT_CACHE_CLEARED = 30016
+
     def __init__(self):
-        """ Opens the index database and refreshes it if it is older than the update interval """
+        """ Opens the index database """
         super(Main, self).__init__()
         self.logger = self.createLogger('Main')
         self.db = DB(self, pyUtils.createPath((self.getAddonDataPath(), 'audiothekDB.db')))
         self.refresh = ArdAudiothekGql(self, self.db)
-        self.refresh.run()
         #
 
     def run(self):
@@ -32,6 +35,12 @@ class Main(Kodi):
         mode = self.getParameters('mode')
         parameterId = self.getParameters('id')
         self.logger.info('Run Plugin with Parameters {}', self.getParameters())
+        if mode == 'clearCache':
+            self.clearCache()
+            return
+        if mode != self.DOWNLOAD_MODE:
+            # the index is refreshed if it is older than the update interval (not needed for a download)
+            self.refresh.run()
         if mode == 'organization':
             mmUI = KodiUI.KodiUI(self, 'movies', [KodiUI.KodiUI.SORT_TITLE])
             self.genList(mmUI, self.db.getOrganizations(), 'channel')
@@ -87,6 +96,12 @@ class Main(Kodi):
             self.getMainMenuData(mmUI)
         #
         self.db.exit()
+
+    def clearCache(self):
+        """ Deletes the local index (button in the settings); the next call loads it again """
+        self.db.reset()
+        self.setLastUpdateIndex('0')
+        self.showNotification(self.TEXT_CACHE_CLEARED, self.TEXT_CLEAR_CACHE)
 
     ##########
     

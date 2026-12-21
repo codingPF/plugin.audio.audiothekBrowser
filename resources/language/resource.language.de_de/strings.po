@@ -77,3 +77,10 @@ msgctxt "#30100"
 msgid "Download"
 msgstr "Download"
 
+msgctxt "#30015"
+msgid "Clear cache"
+msgstr "Cache löschen"
+
+msgctxt "#30016"
+msgid "Cache cleared"
+msgstr "Cache gelöscht"
