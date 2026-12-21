@@ -39,10 +39,6 @@ class Main(Kodi):
         if mode == 'clearCache':
             self.clearCache()
             return
-        if mode == 'refresh':
-            # delete the index; below it is loaded again and the main menu replaces the current listing
-            # (as an action without folder Kodi 20 tried to play the entry in the music window)
-            self.clearCache()
         if mode != self.DOWNLOAD_MODE:
             # the index is refreshed if it is older than the update interval (not needed for a download)
             self.refresh.run()
@@ -95,7 +91,7 @@ class Main(Kodi):
             #
         else:
             mmUI = KodiUI.KodiUI(self, '', [KodiUI.KodiUI.SORT_TITLE])
-            self.getMainMenuData(mmUI, mode == 'refresh')
+            self.getMainMenuData(mmUI)
         #
         self.db.exit()
 
@@ -159,22 +155,20 @@ class Main(Kodi):
         (30005, 'livestream', 'icon-livestream.png'),
         (30010, 'tags', 'icon-tags.png'),
         (30011, 'search', 'icon-search.png'),
-        (30006, 'refresh', 'icon-refresh.png'),
     )
 
-    def getMainMenuData(self, pUI, pUpdateListing=False):
+    def getMainMenuData(self, pUI):
         """
         Shows the main menu (MAIN_MENU)
 
         Args:
             pUI(KodiUI): the list to fill and render
-            pUpdateListing(bool, optional): the menu replaces the current listing (after refresh)
         """
         for textId, mode, icon in self.MAIN_MENU:
             pUI.addDirectoryItem(pTitle=self.localizeString(textId), pUrl=self.generateUrl({'mode': mode}),
                                  pIcon=self.getIconPath(icon))
         #
-        pUI.render(pUpdateListing)
+        pUI.render()
 
     def _image(self, pUrl):
         """ Image url with the placeholders {ratio} and {width} of the settings, None without url """
