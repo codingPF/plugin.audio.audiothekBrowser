@@ -6,7 +6,6 @@ SPDX-License-Identifier: MIT
 
 """
 import xbmcplugin
-import time
 import os
 from ckfw import utils as pyUtils
 from ckfw import kodiUi as KodiUI
@@ -25,9 +24,6 @@ class Main(Kodi):
         """ Opens the index database and refreshes it if it is older than the update interval """
         super(Main, self).__init__()
         self.logger = self.createLogger('Main')
-        # ensure we have settings and a addon data directory
-        self.setSetting('lastUsed', str(int(time.time())))
-        #
         self.db = DB(self, pyUtils.createPath((self.getAddonDataPath(), 'audiothekDB.db')))
         # print(datetime.datetime.strptime("21/11/06 16:30", "%d/%m/%y %H:%M"))
         # print(str(pyUtils.epoch_from_timestamp('2020-11-07T16:12:13.987+0100', '%Y-%m-%dT%H:%M:%S.%f%z')))

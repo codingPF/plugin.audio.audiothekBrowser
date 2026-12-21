@@ -86,24 +86,24 @@ class DB(SqliteDB):
             pParams(tuple): the 9 columns of audiofile
 
         Returns:
-            int: 1 if added, 0 if it exists
+            int: 1 if added, 0 if it exists (not committed, see commit)
         """
         rs = 0
         deleteStmt = 'SELECT 1 FROM audiofile WHERE episodeId = ?'
         if len(self.execute(deleteStmt, (pKey,))) == 0:
             sql = "INSERT INTO audiofile values (?,?,?,?,?,?,?,?,?)"
-            rs = self.executeUpdate(sql, pParams)
+            rs = self.executeUpdate(sql, pParams, commit=False)
         return rs
 
     def deleteCategory(self):
-        """ Deletes the whole index (before it is reloaded) """
+        """ Deletes the whole index before it is reloaded (not committed, see commit) """
         deleteStmt = "DELETE FROM category"
-        return self.executeUpdate(deleteStmt, None)
+        return self.executeUpdate(deleteStmt, None, commit=False)
 
     def deleteLivestream(self):
-        """ Deletes all livestreams (before they are reloaded) """
+        """ Deletes all livestreams before they are reloaded (not committed, see commit) """
         deleteStmt = "DELETE FROM livestream"
-        return self.executeUpdate(deleteStmt, None)
+        return self.executeUpdate(deleteStmt, None, commit=False)
 
     def addCategory(self, pKey, pParams):
         """
@@ -115,13 +115,13 @@ class DB(SqliteDB):
             pParams(tuple): the 11 columns of category
 
         Returns:
-            int: 1 if added, 0 if it exists
+            int: 1 if added, 0 if it exists (not committed, see commit)
         """
         rs = 0
         deleteStmt = 'SELECT 1 FROM category WHERE broadcastId = ?'
         if len(self.execute(deleteStmt, (pKey,))) == 0:
             sql = "INSERT INTO category values (?,?,?,?,?,?,?,?,?,?,?)"
-            rs = self.executeUpdate(sql, pParams)
+            rs = self.executeUpdate(sql, pParams, commit=False)
         return rs
 
     def addLivestream(self, pKey, pParams):
@@ -134,13 +134,13 @@ class DB(SqliteDB):
             pParams(tuple): the 5 columns of livestream
 
         Returns:
-            int: 1 if added, 0 if it exists
+            int: 1 if added, 0 if it exists (not committed, see commit)
         """
         rs = 0
         deleteStmt = 'SELECT 1 FROM livestream WHERE livestreamId = ?'
         if len(self.execute(deleteStmt, (pKey,))) == 0:
             sql = "INSERT INTO livestream values (?,?,?,?,?)"
-            rs = self.executeUpdate(sql, pParams)
+            rs = self.executeUpdate(sql, pParams, commit=False)
         return rs
 
 ####################################################

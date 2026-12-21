@@ -67,10 +67,6 @@ msgctxt "#30014"
 msgid "Icon ratio"
 msgstr "Icon ratio"
 
-msgctxt "#30015"
-msgid "Last used"
-msgstr "Last used"
-
 msgctxt "#30008"
 msgid "LastUpdateIndex"
 msgstr "Last Update Index"

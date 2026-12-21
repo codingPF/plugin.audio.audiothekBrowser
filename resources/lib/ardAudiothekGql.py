@@ -265,6 +265,7 @@ query ($query:String!, $offset:Int!, $limit:Int!) {
                     #
                     self.kodiPG.updateProgress(recordCategoryCount, 1000)
         #
+        self.db.commit()
         self.addon.setLastUpdateIndex(str(int(time.time())))
         self.kodiPG.close()
         self.logger.info('last update {} vs {}', str(int(time.time())), self.addon.getLastUpdateIndex())
