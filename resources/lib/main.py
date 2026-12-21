@@ -75,16 +75,8 @@ class Main(Kodi):
             if query:
                 self.genSeachItems(mmUI, self.refresh.query(query))
             #
-        elif mode == 'download':
-            kodiPG = self.getProgressDialog()
-            kodiPG.create(30102)
-            #
-            url = self.getParameters('targetUrl')
-            name = self.getParameters('filename')
-            fullName = pyUtils.createPath((self.translatePath(self.getDownloadPath()), name))
-            pyUtils.url_retrieve(url, fullName, reporthook=kodiPG.update, chunk_size=65536, aborthook=self.getAbortHook())
-            #
-            kodiPG.close()
+        elif mode == self.DOWNLOAD_MODE:
+            self.runDownload()
             #
         elif mode == 'refresh':
             self.db.reset()
@@ -133,10 +125,6 @@ class Main(Kodi):
         """
         return int(self.getSetting('updateInterval'))
 
-    def getDownloadPath(self):
-        """ Setting: folder for downloads (may be a special:// path) """
-        return self.getSetting('downloadPath')
-    
     #############
 
     # main menu: (text id, mode, icon in resources/icons)
@@ -214,7 +202,7 @@ class Main(Kodi):
         for element in pData:
             icon = self._image(element[6])
             #
-            cm = [(self.localizeString(30100),'RunPlugin({})'.format(self.generateUrl( { 'mode': 'download', 'filename': pyUtils.file_cleanupname(element[1]), 'targetUrl': element[5]})))]
+            cm = self.downloadContextMenu(element[1], element[5])
             #
             pUI.addListItem(
                 pTitle=element[1], 
@@ -267,7 +255,7 @@ class Main(Kodi):
             icon = self._image(element[2])
             #
             if len(element) > 3:
-                cm = [(self.localizeString(30100),'RunPlugin({})'.format(self.generateUrl( { 'mode': 'download', 'filename': pyUtils.file_cleanupname(element[1]), 'targetUrl': element[3]})))]
+                cm = self.downloadContextMenu(element[1], element[3])
                 #
                 pUI.addListItem(
                     pTitle=element[1], 

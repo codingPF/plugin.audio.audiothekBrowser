@@ -77,7 +77,3 @@ msgctxt "#30100"
 msgid "Download"
 msgstr "Download"
 
-msgctxt "#30102"
-msgid "Downloading"
-msgstr "Downloading"
-
